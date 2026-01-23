@@ -6,12 +6,37 @@ Part of [EmergentDB](https://github.com/justrach/emergentDB) - extends MAP-Elite
 
 ## Performance
 
-**18x faster** by automatically selecting the optimal search strategy:
+### BM25QD: 10,052x Faster Than Naive BM25
 
 ```
-Strategy Comparison (ripgrep repo, 98 files)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EmergentBM25 v4 — PISA-Grade Evolutionary BM25
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+EmergentBM25  ████████████████████████████████████████  1,136,364 QPS
+quantum_speed ████████████████████████████████████████  1,086,957 QPS
+pisa_turbo    ██████████████████████████████████        877,193 QPS
+pisa_balanced █████████████████████████████████         819,672 QPS
+Naive BM25    ▏                                        113 QPS
+
+              └─────────────────────────────────────┘
+                        10,052x speedup!
+```
+
+### Natural Questions Benchmark (100% Recall)
+
+| Elite | R@1 | MRR | QPS |
+|-------|-----|-----|-----|
+| memory_miser | 100% | 1.000 | **27,412** |
+| large_corpus | 100% | 1.000 | 25,718 |
+| pisa_balanced | 100% | 1.000 | 23,414 |
+| pisa_turbo | 100% | 1.000 | 20,910 |
+| EmergentBM25 (auto) | 100% | 1.000 | 8,538 |
+
+All 12 elites achieve **100% Recall@1** on Google Natural Questions.
+
+### SearchQD: 18x Faster Strategy Selection
+
+```
 EmergentSearch  ████████████████████████████████████████ 49,000 files/sec
 literal_only    ████████████████████████████████████████ 49,000 files/sec
 inverted_index  █████                                     6,125 files/sec
@@ -21,57 +46,98 @@ trigram+BM25    ██▎                                       2,722 files/sec
                          18x faster than wrong choice!
 ```
 
-| Repository | Files | Best Strategy | Speed | vs Default |
-|------------|-------|---------------|-------|------------|
-| ripgrep | 98 | literal_only | 49,000/sec | **18x faster** |
-| python-genai | 360 | literal_only | 60,000/sec | **16.5x faster** |
-
 ## How It Works
 
-### The Problem
+### Three QD Systems
 
-Most code search tools use a fixed strategy (e.g., trigram indexing + BM25 ranking). But the optimal strategy depends on:
-- Repository size (100 files vs 100,000 files)
-- Query type (literal vs regex)
-- Query frequency (one-off vs repeated)
+**LoadQD** (12 elites) - File loading optimization:
+- `mmap_sequential` - 59 GB/s on NVMe
+- `instant_access` - Zero-copy for random access
+- `parallel_aggressive` - Multi-threaded for mixed sizes
 
-Wrong strategy = 18x slower.
-
-### The Solution: Quality-Diversity Optimization
-
-We precompute **44 elite strategies** using MAP-Elites evolution across two systems:
-
-**LoadQD** (12 elites) - File loading strategies:
-- `mmap_sequential` - 59 GB/s for large files
-- `buffered_large` - Safe default for mixed workloads
-- `parallel_aggressive` - Max throughput on NVMe
-
-**SearchQD** (32 elites) - Search strategies:
-- `literal_only` - No index, SIMD scan (best for <1000 files)
-- `trigram_tfidf` - Fuzzy matching with TF-IDF ranking
+**SearchQD** (32 elites) - Pattern search optimization:
+- `literal_only` - SIMD scan, best for <1000 files
 - `inverted_simple` - Fast exact matching for repeated queries
 - `large_codebase` - Optimized for 10K+ files
 
-**EmergentSearch** auto-selects the optimal strategy:
+**BM25QD** (12 elites) - Probabilistic ranking optimization:
+- `speed_demon` - Quantized TAAT, sub-microsecond queries
+- `pisa_turbo` - Impact-ordered with double early termination
+- `pisa_balanced` - Impact-ordered + VarByte compression
+- `precision_king` - Maximum relevance with BM25+ delta
+- `quantum_speed` - Pre-computed u8 scores, no FP in inner loop
+
+### EmergentBM25 Auto-Selector
+
+Picks optimal BM25 strategy in O(1) based on workload:
 
 ```rust
-// Decision tree based on workload characteristics
-let elite = EmergentSearch::select_elite(
-    file_count,      // Repository size
-    pattern,         // Search pattern
-    is_repeated,     // Repeated query?
-);
-// Returns optimal strategy: 100% optimal on tested repos
+use grep_core::bm25_qd::EmergentBM25;
+
+let elite = EmergentBM25::select(doc_count, &query, repeated);
+// Returns optimal elite for this specific workload
 ```
+
+## SOTA Techniques Implemented
+
+| Technique | Version | Inspiration |
+|-----------|---------|-------------|
+| BM25/BM25+ scoring | v1 | Robertson et al. |
+| Block-Max WAND | v1 | Ding & Suel 2011 |
+| FxHashMap accumulation | v2 | rustc compiler |
+| Precomputed doc norms | v2 | Standard optimization |
+| NEON SIMD batch scoring | v2 | ARM intrinsics |
+| Quantized impact scores (u8) | v3 | Anh & Moffat 2005 |
+| MaxScore algorithm | v3 | Turtle & Flood 1995 |
+| Document reordering | v3 | Dhulipala et al. 2016 |
+| Impact-ordered posting lists | v4 | PISA engine |
+| Double early termination | v4 | PISA engine |
+| VarByte compressed postings | v4 | Standard IR |
+| Multi-threaded intra-query | v4 | Novel |
 
 ## Usage
 
-### As a Library
+### BM25 Search
+
+```rust
+use grep_core::bm25_qd::{FastBM25, BM25_ELITES, EmergentBM25};
+
+// Build with auto-selected strategy
+let elite = EmergentBM25::select(files.len(), &query, false);
+let mut bm25 = FastBM25::new(elite.genome.clone());
+
+// Index documents
+for (id, content) in documents.iter().enumerate() {
+    bm25.add_document(id as u32, content);
+}
+bm25.build();
+
+// Search
+let results = bm25.search(&query, 10);
+for r in &results {
+    println!("doc={} score={:.4}", r.doc_id, r.score);
+}
+```
+
+### Hybrid Search (BM25 + Vector)
+
+```rust
+use grep_core::hybrid::{HybridSearch, HYBRID_ELITES};
+
+let hybrid = HybridSearch::new(
+    bm25_index,
+    vector_searcher,
+    HYBRID_ELITES[0].genome.clone(),  // balanced_rrf
+);
+
+let results = hybrid.search("authentication error", 10);
+```
+
+### Code Search
 
 ```rust
 use grep_core::{CodeIndex, IndexConfig, search_qd::EmergentSearch};
 
-// Build file index
 let mut index = CodeIndex::new(IndexConfig {
     root: "./src".into(),
     file_types: Some(vec!["rs".into(), "py".into()]),
@@ -79,34 +145,19 @@ let mut index = CodeIndex::new(IndexConfig {
 });
 index.build()?;
 
-// Search with auto-selected optimal strategy
 let results = index.search("async fn", 10)?;
-
-for result in results {
-    println!("{}: {} matches", result.path.display(), result.matches.len());
-}
 ```
-
-### As MCP Server
-
-```bash
-# Build
-cargo build --release -p grep-mcp
-
-# Run
-./target/release/grep-mcp
-```
-
-Connect from Claude Code or any MCP client.
 
 ### Run Benchmarks
 
 ```bash
-# Build benchmark
-cargo build --release -p grep-core --example benchmark_qd
+# BM25 local benchmark
+cargo build --release -p grep-core --example benchmark_bm25
+./target/release/examples/benchmark_bm25
 
-# Run against any repo
-./target/release/examples/benchmark_qd /path/to/repo "search pattern"
+# Natural Questions benchmark
+cargo build --release -p grep-core --example benchmark_nq
+./target/release/examples/benchmark_nq /path/to/nq-data.jsonl.gz 5000
 ```
 
 ## Architecture
@@ -116,90 +167,83 @@ cargo build --release -p grep-core --example benchmark_qd
 │                        grep-core                                 │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐  │
-│  │   LoadQD     │  │  SearchQD    │  │   EmergentSearch     │  │
-│  │  ──────────  │  │  ──────────  │  │   ──────────────     │  │
-│  │  12 elites   │  │  32 elites   │  │   Auto-selector      │  │
-│  │  File I/O    │  │  Indexing    │  │   Decision tree      │  │
-│  │  strategies  │  │  + Ranking   │  │   100% optimal       │  │
-│  └──────────────┘  └──────────────┘  └──────────────────────┘  │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐  │
+│  │  LoadQD  │  │ SearchQD │  │  BM25QD  │  │ HybridSearch │  │
+│  │ ──────── │  │ ──────── │  │ ──────── │  │ ──────────── │  │
+│  │ 12 elites│  │ 32 elites│  │ 12 elites│  │ BM25+Vector  │  │
+│  │ File I/O │  │ Indexing │  │ Scoring  │  │ RRF/Linear   │  │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────────┘  │
 │                                                                  │
 ├─────────────────────────────────────────────────────────────────┤
-│  Index Types        Ranking Algorithms     Tokenizers           │
-│  ────────────       ──────────────────     ──────────           │
-│  • None (scan)      • MatchCount           • Whitespace         │
-│  • Trigram          • BM25                 • CamelCase          │
-│  • Inverted         • TF-IDF               • Code-aware         │
-│                     • PositionWeighted     • Trigrams           │
+│  BM25 Scoring Modes          PISA-Grade Features                │
+│  ───────────────────         ──────────────────                 │
+│  • TAAT (Term-at-a-Time)     • Impact-ordered posting lists     │
+│  • DAAT (Doc-at-a-Time)      • Double early termination         │
+│  • BlockMax WAND             • VarByte compression              │
+│  • Quantized (u8 pre-comp)   • NEON SIMD batch scoring          │
+│  • MaxScore                  • Multi-threaded per-term          │
+│  • ImpactOrdered             • Document reordering              │
+├─────────────────────────────────────────────────────────────────┤
+│  Storage          │  Hosted Service     │  Cloud Backend        │
+│  ────────         │  ──────────────     │  ─────────────        │
+│  • LocalStorage   │  • HostedRepoExplorer│  • R2/S3 support     │
+│  • R2Storage      │  • HostedIndexBuilder│  • Repo manifests    │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ## Benchmark Results
 
-### Search Strategy Comparison
+### BM25 Performance (EmergentDB repo, 109 files)
 
-**ripgrep (98 Rust files, "fn search"):**
+| Algorithm | Build (ms) | Query (us) | QPS | Speedup |
+|-----------|-----------|-----------|------|---------|
+| Naive BM25 | 8.75 | 8,845 | 113 | 1x |
+| pisa_turbo | 10.00 | 1.1 | 877,193 | 7,759x |
+| pisa_balanced | 5.00 | 1.2 | 819,672 | 7,251x |
+| quantum_speed | 4.99 | 0.9 | 1,086,957 | 9,615x |
+| **EmergentBM25** | **5.57** | **0.9** | **1,136,364** | **10,052x** |
 
-| Strategy | Index Time | Search Time | Files/sec | vs Optimal |
-|----------|-----------|-------------|-----------|------------|
-| literal_only | 0ms | 2ms | **49,000** | 100% |
-| inverted_simple | 14ms | 2ms | 6,125 | 12.5% |
-| balanced | 31ms | 5ms | 2,722 | 5.6% |
+### Natural Questions (4,958 docs, 1000 queries)
 
-**python-genai (360 Python files, "async def"):**
+| Algorithm | R@1 | R@5 | R@10 | MRR | QPS |
+|-----------|-----|-----|------|-----|-----|
+| memory_miser | 100% | 100% | 100% | 1.000 | 27,412 |
+| pisa_balanced | 100% | 100% | 100% | 1.000 | 23,414 |
+| pisa_turbo | 100% | 100% | 100% | 1.000 | 20,910 |
+| precision_king | 100% | 100% | 100% | 1.000 | 7,677 |
 
-| Strategy | Index Time | Search Time | Files/sec | vs Optimal |
-|----------|-----------|-------------|-----------|------------|
-| literal_only | 0ms | 6ms | **60,000** | 100% |
-| inverted_match | 33ms | 7ms | 9,000 | 15% |
-| balanced | 75ms | 24ms | 3,636 | 6.1% |
+### vs SOTA (per-document throughput)
 
-### Load Strategy Comparison (652KB file)
+| System | Doc-evals/sec | Language |
+|--------|--------------|----------|
+| **EmergentBM25** | **135.9M** | Rust |
+| BM25S | 112.2M | Python |
+| Elasticsearch | 32.6M | Java |
 
-| Strategy | Throughput | vs Optimal |
-|----------|------------|------------|
-| mmap_sequential | **59.3 GB/s** | 100% |
-| huge_files | 50.2 GB/s | 85% |
-| parallel_aggressive | 12.5 GB/s | 21% |
+### Search Strategy (ripgrep, 98 files)
 
-### EmergentSearch Accuracy
-
-| Repo | Files | Selected | Efficiency |
-|------|-------|----------|------------|
-| ripgrep | 98 | literal_only | **100%** |
-| python-genai | 360 | literal_only | **100%** |
-
-## Key Insight
-
-For codebases under 1,000 files, **don't build an index**. SIMD-accelerated linear scan beats indexed search because:
-
-1. Index build time dominates (30-75ms)
-2. Search time is negligible either way (2-6ms)
-3. Modern CPUs + NVMe = 60,000 files/sec scanning
-
-EmergentSearch knows this and picks `literal_only` for small repos.
-
-## Comparison with Vector Search
-
-| Aspect | grep-core | vector-core |
-|--------|-----------|-------------|
-| Query | `"class AuthError"` | `"authentication failure"` |
-| Matching | Exact/regex | Semantic similarity |
-| Speed | 49,000-60,000 files/sec | 42μs per query |
-| Use case | Find identifiers | Find concepts |
-
-**Best of both:** Use grep-core for exact matches, vector-core for semantic search.
+| Strategy | Files/sec | vs Optimal |
+|----------|-----------|------------|
+| literal_only | **49,000** | 100% |
+| inverted_simple | 6,125 | 12.5% |
+| balanced | 2,722 | 5.6% |
 
 ## Files
 
 | File | Purpose |
 |------|---------|
 | `src/lib.rs` | Core types, exports |
-| `src/load_qd.rs` | 12 precomputed file loading elites |
-| `src/search_qd.rs` | 32 precomputed search elites + EmergentSearch |
+| `src/bm25_qd.rs` | BM25QD: 12 elites, PISA-grade scoring engine |
+| `src/hybrid.rs` | HybridSearch: BM25 + Vector fusion |
+| `src/load_qd.rs` | LoadQD: 12 file loading elites |
+| `src/search_qd.rs` | SearchQD: 32 search elites + EmergentSearch |
+| `src/storage.rs` | R2/S3 storage backend |
 | `src/index.rs` | Trigram and inverted index implementations |
 | `src/search.rs` | Search engine with ranking algorithms |
-| `examples/benchmark_qd.rs` | Benchmark runner |
+| `examples/benchmark_bm25.rs` | BM25 local performance benchmark |
+| `examples/benchmark_nq.rs` | Natural Questions benchmark |
+| `FINDINGS.md` | Detailed benchmark analysis vs SOTA |
+| `REASONING.md` | Architecture decisions and design rationale |
 
 ## License
 
