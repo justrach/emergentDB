@@ -1,0 +1,166 @@
+{
+  "config": {
+    "vector_dim": 768,
+    "scales": [
+      1000,
+      5000,
+      10000
+    ],
+    "n_queries": 100,
+    "k": 10,
+    "hnsw_configs": [
+      {
+        "name": "default",
+        "M": 16,
+        "ef_construction": 100,
+        "ef_search": 50
+      },
+      {
+        "name": "high_recall",
+        "M": 32,
+        "ef_construction": 200,
+        "ef_search": 100
+      },
+      {
+        "name": "low_latency",
+        "M": 8,
+        "ef_construction": 50,
+        "ef_search": 20
+      }
+    ]
+  },
+  "results": [
+    {
+      "database": "NumPy",
+      "index_type": "brute_force",
+      "config_name": "baseline",
+      "n_vectors": 1000,
+      "search_latency_us": 48.98170242086053,
+      "search_p99_us": 61.31749949418025,
+      "recall_at_k": 1.0,
+      "insert_time_ms": 0,
+      "notes": "Pure numpy, no database overhead - theoretical minimum"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "default",
+      "n_vectors": 1000,
+      "search_latency_us": 709.947474533692,
+      "search_p99_us": 826.0967186652126,
+      "recall_at_k": 0.997,
+      "insert_time_ms": 120.77495793346316,
+      "notes": "M=16, ef_c=100, ef_s=50"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "high_recall",
+      "n_vectors": 1000,
+      "search_latency_us": 900.5646058358252,
+      "search_p99_us": 1050.2941289450973,
+      "recall_at_k": 1.0,
+      "insert_time_ms": 151.36741695459932,
+      "notes": "M=32, ef_c=200, ef_s=100"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "low_latency",
+      "n_vectors": 1000,
+      "search_latency_us": 436.73710664734244,
+      "search_p99_us": 508.073891978711,
+      "recall_at_k": 0.7859999999999999,
+      "insert_time_ms": 104.0092499461025,
+      "notes": "M=8, ef_c=50, ef_s=20"
+    },
+    {
+      "database": "NumPy",
+      "index_type": "brute_force",
+      "config_name": "baseline",
+      "n_vectors": 5000,
+      "search_latency_us": 273.1899858918041,
+      "search_p99_us": 302.8172627091408,
+      "recall_at_k": 1.0,
+      "insert_time_ms": 0,
+      "notes": "Pure numpy, no database overhead - theoretical minimum"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "default",
+      "n_vectors": 5000,
+      "search_latency_us": 1116.709151538089,
+      "search_p99_us": 1340.6570826191455,
+      "recall_at_k": 0.8050000000000002,
+      "insert_time_ms": 1330.61516599264,
+      "notes": "M=16, ef_c=100, ef_s=50"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "high_recall",
+      "n_vectors": 5000,
+      "search_latency_us": 2462.9744654521346,
+      "search_p99_us": 2679.8980834428235,
+      "recall_at_k": 0.9930000000000001,
+      "insert_time_ms": 1461.7162090726197,
+      "notes": "M=32, ef_c=200, ef_s=100"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "low_latency",
+      "n_vectors": 5000,
+      "search_latency_us": 515.2171419467777,
+      "search_p99_us": 675.674161175266,
+      "recall_at_k": 0.35600000000000004,
+      "insert_time_ms": 648.6997499596328,
+      "notes": "M=8, ef_c=50, ef_s=20"
+    },
+    {
+      "database": "NumPy",
+      "index_type": "brute_force",
+      "config_name": "baseline",
+      "n_vectors": 10000,
+      "search_latency_us": 611.904168035835,
+      "search_p99_us": 679.548631887883,
+      "recall_at_k": 1.0,
+      "insert_time_ms": 0,
+      "notes": "Pure numpy, no database overhead - theoretical minimum"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "default",
+      "n_vectors": 10000,
+      "search_latency_us": 1195.5729150213301,
+      "search_p99_us": 1443.5360801871868,
+      "recall_at_k": 0.743,
+      "insert_time_ms": 3480.8534580515698,
+      "notes": "M=16, ef_c=100, ef_s=50"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "high_recall",
+      "n_vectors": 10000,
+      "search_latency_us": 3053.154159570113,
+      "search_p99_us": 3357.691314304248,
+      "recall_at_k": 0.983,
+      "insert_time_ms": 4740.483750007115,
+      "notes": "M=32, ef_c=200, ef_s=100"
+    },
+    {
+      "database": "ChromaDB",
+      "index_type": "hnsw",
+      "config_name": "low_latency",
+      "n_vectors": 10000,
+      "search_latency_us": 546.139576472342,
+      "search_p99_us": 720.8510022610427,
+      "recall_at_k": 0.29600000000000004,
+      "insert_time_ms": 1377.6090829633176,
+      "notes": "M=8, ef_c=50, ef_s=20"
+    }
+  ]
+}
