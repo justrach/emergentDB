@@ -46,6 +46,10 @@ tests/gemini_embeddings.json
 *.env.local
 .api_keys
 
+# Large dataset files (download separately)
+data/
+
 # Personal/social media drafts
 socials.md
 socials-grep.md
+reply.md
