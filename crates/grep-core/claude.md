@@ -27,9 +27,14 @@ The grep-core crate extends EmergentDB's Quality-Diversity optimization to **dis
 | `src/lib.rs` | Core types: `CodeIndex`, `FileEntry`, `SearchResult` |
 | `src/load_qd.rs` | LoadQD: 12 precomputed file loading elites |
 | `src/search_qd.rs` | SearchQD: 32 precomputed search elites + EmergentSearch |
+| `src/bm25_qd.rs` | BM25QD: 12 elites, PISA-grade BM25 engine (v4) |
+| `src/hybrid.rs` | HybridSearch: BM25 + Vector fusion with 7 elites |
+| `src/storage.rs` | Storage: LocalStorage, R2/S3 cloud backend |
 | `src/index.rs` | Trigram and inverted index implementations |
 | `src/search.rs` | Search engine with BM25/TF-IDF ranking |
 | `examples/benchmark_qd.rs` | Benchmark runner for all strategies |
+| `examples/benchmark_bm25.rs` | BM25 local performance benchmark |
+| `examples/benchmark_nq.rs` | Natural Questions benchmark runner |
 
 ## LoadQD System
 
@@ -120,6 +125,64 @@ impl EmergentSearch {
 |------|-------|-----------------|------------|
 | ripgrep | 98 | literal_only | **100%** |
 | python-genai | 360 | literal_only | **100%** |
+
+## BM25QD System
+
+Evolves BM25 scoring strategies across a 3D behavior space: **Relevance x Latency x Memory**
+
+### Scoring Modes
+
+| Mode | Description | Best For |
+|------|-------------|----------|
+| `TAAT` | Term-at-a-time, OR semantics | Small corpora, short queries |
+| `DAAT` | Doc-at-a-time, AND semantics | Multi-term precision queries |
+| `BlockMax` | WAND with block-level skip | Medium corpora (1K-10K) |
+| `Quantized` | u8 pre-computed impacts, no FP | Speed-critical applications |
+| `MaxScore` | Essential/non-essential partition | Long queries, large corpora |
+| `ImpactOrdered` | PISA-style double early termination | Best overall for 5K+ docs |
+
+### BM25 Elites (12 precomputed)
+
+| Elite | Mode | QPS (NQ) | Best For |
+|-------|------|----------|----------|
+| speed_demon | Quantized | 8,437 | Fastest on small corpora |
+| quantum_speed | Quantized | 8,619 | NL queries, medium corpora |
+| pisa_turbo | ImpactOrdered | 20,910 | Large corpora, general |
+| pisa_balanced | ImpactOrdered+VarByte | 23,414 | Cache-efficient large corpora |
+| memory_miser | TAAT | 27,412 | Minimal memory footprint |
+| precision_king | TAAT (BM25+) | 7,677 | Maximum relevance |
+
+### EmergentBM25 Auto-Selector
+
+```rust
+impl EmergentBM25 {
+    pub fn select(doc_count: usize, query: &str, repeated: bool) -> &'static BM25Elite {
+        let query_type = QueryType::classify(query);
+        match (doc_count, query_type, repeated) {
+            (0..=500, NL, _) => "speed_demon",
+            (501..=5000, NL, _) => "quantum_speed",
+            (5001..=50000, _, false) => "pisa_balanced",
+            (5001..=50000, _, true) => "large_corpus",
+            _ => "pisa_turbo",
+        }
+    }
+}
+```
+
+### Performance
+
+| Benchmark | Corpus | Best QPS | Recall | Speedup |
+|-----------|--------|----------|--------|---------|
+| Local code | 109 files | 1,136,364 | 100% | 10,052x |
+| Natural Questions | 4,958 docs | 27,412 | 100% | - |
+
+## HybridSearch System
+
+Fuses BM25 (lexical) and vector (semantic) search:
+- RRF, Linear, Cascade, QueryAdaptive fusion methods
+- 7 precomputed hybrid elites
+- Smart query routing (keywords→BM25, questions→vector)
+- EmergentHybrid auto-selector
 
 ## Usage Examples
 
