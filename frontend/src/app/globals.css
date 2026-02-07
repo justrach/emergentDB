@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* Airfoil Design System - Dark Mode First */
+/* Design System - Dark Mode First */
 :root {
-  /* Near-black backgrounds from Airfoil philosophy */
+  /* Near-black backgrounds */
   --background: #09090B;
   --background-secondary: #0e0e13;
   --background-tertiary: #141419;
@@ -12,10 +12,10 @@
   --foreground-muted: #a1a1aa;
   --foreground-subtle: #71717a;
 
-  /* Accent - Blue from Airfoil */
-  --accent: #298DFF;
-  --accent-muted: #1d6fcc;
-  --accent-glow: rgba(41, 141, 255, 0.15);
+  /* Accent - Neon Lime */
+  --accent: #CCFF00;
+  --accent-muted: #b3e600;
+  --accent-glow: rgba(204, 255, 0, 0.15);
 
   /* Semantic colors for benchmarks */
   --success: #22c55e;
@@ -25,6 +25,10 @@
   /* Borders */
   --border: #27272a;
   --border-subtle: #1f1f23;
+
+  /* Card */
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --card-border: rgba(255, 255, 255, 0.08);
 }
 
 @theme inline {
@@ -40,7 +44,12 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-/* Airfoil: Slow animations (120s mentioned, we'll use slower transitions) */
+::selection {
+  background: rgba(204, 255, 0, 0.25);
+  color: #fff;
+}
+
+/* Animations */
 @keyframes pulse-slow {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
@@ -65,13 +74,26 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Monospace labels - Airfoil requirement */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Monospace labels */
 .mono-label {
   font-family: var(--font-geist-mono), 'SF Mono', 'Fira Code', monospace;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--foreground-muted);
+}
+
+/* Glass card */
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  backdrop-filter: blur(4px);
 }
 
 /* Benchmark bar component */
@@ -123,7 +145,7 @@ body {
 
 .db-badge-emergent {
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-muted) 100%);
-  color: white;
+  color: #09090B;
 }
 
 .db-badge-chroma {

@@ -67,7 +67,7 @@ export function BenchmarkBar({
             <span className="text-sm text-zinc-500 ml-1">{unit}</span>
           </span>
           {isWinner && (
-            <span className="text-xs bg-[#298DFF]/20 text-[#298DFF] px-2 py-0.5 rounded-full font-medium">
+            <span className="text-xs bg-[var(--accent)]/20 text-[var(--accent)] px-2 py-0.5 rounded-full font-medium">
               FASTEST
             </span>
           )}

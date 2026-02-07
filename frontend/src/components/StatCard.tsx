@@ -34,13 +34,13 @@ export function StatCard({
   };
 
   return (
-    <div className={`stat-card ${highlight ? 'glow-accent border-[#298DFF]' : ''}`}>
+    <div className={`stat-card ${highlight ? 'glow-accent border-[var(--accent)]' : ''}`}>
       <div className="flex items-start justify-between mb-3">
         <span className="mono-label">{title}</span>
         {icon && <div className="text-zinc-500">{icon}</div>}
       </div>
       <div className="flex items-baseline gap-2">
-        <span className={`text-3xl font-bold ${highlight ? 'text-[#298DFF]' : 'text-white'}`}>
+        <span className={`text-3xl font-bold ${highlight ? 'text-[var(--accent)]' : 'text-white'}`}>
           {value}
         </span>
         {trend && trendValue && (

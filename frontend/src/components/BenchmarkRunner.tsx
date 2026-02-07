@@ -48,7 +48,7 @@ const BENCHMARK_DATA: ScaleResults[] = [
 ];
 
 const DB_COLORS: Record<string, string> = {
-  "EmergentDB (Auto)": "#298DFF",
+  "EmergentDB (Auto)": "var(--accent)",
   "EmergentDB (HNSW)": "#60a5fa",
   "LanceDB": "#a855f7",
   "ChromaDB": "#f97316",
@@ -94,7 +94,7 @@ export function BenchmarkRunner() {
               }}
               className={`px-4 py-2 rounded-lg font-mono text-sm transition-all ${
                 selectedScale === scale
-                  ? 'bg-[#298DFF] text-white'
+                  ? 'bg-[var(--accent)] text-white'
                   : 'bg-[#141419] text-zinc-400 hover:bg-[#1f1f23] hover:text-white'
               }`}
             >
@@ -108,7 +108,7 @@ export function BenchmarkRunner() {
           className={`px-6 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
             isRunning
               ? 'bg-[#141419] text-zinc-500 cursor-not-allowed'
-              : 'bg-[#298DFF] text-white hover:bg-[#1d6fcc]'
+              : 'bg-[var(--accent)] text-white hover:bg-[#1d6fcc]'
           }`}
         >
           {isRunning ? (
@@ -133,9 +133,9 @@ export function BenchmarkRunner() {
 
       {/* Speedup Cards */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="stat-card glow-accent border-[#298DFF]">
+        <div className="stat-card glow-accent border-[var(--accent)]">
           <span className="mono-label">vs LanceDB</span>
-          <div className="text-4xl font-bold text-[#298DFF] mt-2">{speedupVsLance}x</div>
+          <div className="text-4xl font-bold text-[var(--accent)] mt-2">{speedupVsLance}x</div>
           <p className="text-sm text-zinc-500 mt-1">faster search</p>
         </div>
         <div className="stat-card">
