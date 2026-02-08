@@ -1,30 +1,78 @@
 @import "tailwindcss";
 
-/* Airfoil Design System - Dark Mode First */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Design System - Light mode with depth */
 :root {
-  /* Near-black backgrounds from Airfoil philosophy */
-  --background: #09090B;
-  --background-secondary: #0e0e13;
-  --background-tertiary: #141419;
+  /* Layered light backgrounds for depth */
+  --background: #ffffff;
+  --background-secondary: #f7f7f8;
+  --background-tertiary: #f0f0f2;
+  --background-elevated: #ffffff;
 
   /* Typography */
-  --foreground: #fafafa;
-  --foreground-muted: #a1a1aa;
-  --foreground-subtle: #71717a;
+  --foreground: #1a1a1a;
+  --foreground-muted: #6b6b6b;
+  --foreground-subtle: #9a9a9a;
 
-  /* Accent - Blue from Airfoil */
-  --accent: #298DFF;
-  --accent-muted: #1d6fcc;
-  --accent-glow: rgba(41, 141, 255, 0.15);
+  /* Accent - Pure black */
+  --accent: #111111;
+  --accent-muted: #333333;
+  --accent-foreground: #ffffff;
+  --accent-glow: rgba(0, 0, 0, 0.04);
 
-  /* Semantic colors for benchmarks */
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+  /* Borders - graduated greys */
+  --border: #e5e5e5;
+  --border-subtle: #efefef;
+  --border-hover: #cccccc;
 
-  /* Borders */
-  --border: #27272a;
-  --border-subtle: #1f1f23;
+  /* Card */
+  --card-bg: rgba(0, 0, 0, 0.02);
+  --card-border: rgba(0, 0, 0, 0.06);
+
+  /* Code blocks - dark inset */
+  --code-bg: #1a1a1a;
+  --code-header: #222222;
+  --code-text: #e0e0e0;
+
+  /* Canvas colors (used by JS) */
+  --canvas-particle: 0, 0, 0;
+  --canvas-clear: 255, 255, 255;
+  --canvas-grid: 0, 0, 0;
+}
+
+/* Dark mode */
+.dark {
+  --background: #0a0a0a;
+  --background-secondary: #111111;
+  --background-tertiary: #1a1a1a;
+  --background-elevated: #141414;
+
+  --foreground: #f0f0f0;
+  --foreground-muted: #a0a0a0;
+  --foreground-subtle: #666666;
+
+  --accent: #f0f0f0;
+  --accent-muted: #cccccc;
+  --accent-foreground: #0a0a0a;
+  --accent-glow: rgba(255, 255, 255, 0.04);
+
+  --border: #222222;
+  --border-subtle: #1a1a1a;
+  --border-hover: #333333;
+
+  --card-bg: rgba(255, 255, 255, 0.02);
+  --card-border: rgba(255, 255, 255, 0.06);
+
+  --code-bg: #111111;
+  --code-header: #181818;
+  --code-text: #e0e0e0;
+
+  --canvas-particle: 255, 255, 255;
+  --canvas-clear: 10, 10, 10;
+  --canvas-grid: 255, 255, 255;
 }
 
 @theme inline {
@@ -40,19 +88,20 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-/* Airfoil: Slow animations (120s mentioned, we'll use slower transitions) */
+::selection {
+  background: rgba(0, 0, 0, 0.12);
+  color: #000;
+}
+
+.dark ::selection {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Animations */
 @keyframes pulse-slow {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
-}
-
-@keyframes glow {
-  0%, 100% {
-    box-shadow: 0 0 20px var(--accent-glow);
-  }
-  50% {
-    box-shadow: 0 0 40px var(--accent-glow), 0 0 60px var(--accent-glow);
-  }
 }
 
 @keyframes bar-grow {
@@ -65,13 +114,25 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Monospace labels - Airfoil requirement */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Monospace labels */
 .mono-label {
   font-family: var(--font-geist-mono), 'SF Mono', 'Fira Code', monospace;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--foreground-muted);
+}
+
+/* Glass card */
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
 }
 
 /* Benchmark bar component */
@@ -90,11 +151,6 @@ body {
   animation: bar-grow 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-/* Glow effect for accent elements */
-.glow-accent {
-  animation: glow 4s ease-in-out infinite;
-}
-
 /* Stats card */
 .stat-card {
   background: var(--background-secondary);
@@ -105,7 +161,7 @@ body {
 }
 
 .stat-card:hover {
-  border-color: var(--accent);
+  border-color: var(--border-hover);
   box-shadow: 0 0 30px var(--accent-glow);
 }
 
@@ -122,20 +178,8 @@ body {
 }
 
 .db-badge-emergent {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-muted) 100%);
-  color: white;
-}
-
-.db-badge-chroma {
-  background: var(--background-tertiary);
-  border: 1px solid #f97316;
-  color: #f97316;
-}
-
-.db-badge-lance {
-  background: var(--background-tertiary);
-  border: 1px solid #a855f7;
-  color: #a855f7;
+  background: var(--accent);
+  color: #ffffff;
 }
 
 /* Scrollbar styling */
