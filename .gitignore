@@ -53,3 +53,11 @@ data/
 socials.md
 socials-grep.md
 reply.md
+
+# Claude Code
+.claude/
+
+# Auth & Stripe secrets
+landing/.env
+landing/.env.local
+landing/.env.*.local
