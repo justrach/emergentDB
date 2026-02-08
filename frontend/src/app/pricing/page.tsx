@@ -54,15 +54,15 @@ export default function PricingPage() {
   ];
 
   return (
-    <div className="bg-[#09090B]">
+    <div className="bg-[var(--background)]">
       <section className="py-20 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <span className="mono-label text-[var(--accent)]">Pricing</span>
+            <span className="mono-label text-[var(--foreground-muted)]">Pricing</span>
             <h1 className="text-4xl md:text-5xl font-bold mt-4 mb-4">
               Start free, scale when ready
             </h1>
-            <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
+            <p className="text-[var(--foreground-muted)] text-lg max-w-2xl mx-auto">
               EmergentDB is open source and free to use. Pro and Enterprise plans add support and advanced features for production deployments.
             </p>
           </div>
@@ -73,26 +73,26 @@ export default function PricingPage() {
                 key={tier.name}
                 className={`rounded-xl p-8 border transition-colors ${
                   tier.highlight
-                    ? "bg-[#141419] border-[var(--accent)]/30 shadow-[0_0_30px_rgba(204,255,0,0.06)]"
-                    : "bg-[#0e0e13] border-[#27272a] hover:border-[#3f3f46]"
+                    ? "bg-[var(--background-secondary)] border-[var(--accent)]/20 shadow-[0_0_30px_rgba(0,0,0,0.06)]"
+                    : "bg-[var(--background)] border-[var(--border)] hover:border-[var(--border-hover)]"
                 }`}
               >
                 <h3 className="text-lg font-semibold mb-2">{tier.name}</h3>
                 <div className="flex items-baseline gap-1 mb-2">
-                  <span className={`text-4xl font-bold ${tier.highlight ? "text-[var(--accent)]" : ""}`}>
+                  <span className={`text-4xl font-bold ${tier.highlight ? "text-[var(--foreground)]" : ""}`}>
                     {tier.price}
                   </span>
                   {tier.period && (
-                    <span className="text-zinc-500 text-sm">{tier.period}</span>
+                    <span className="text-[var(--foreground-subtle)] text-sm">{tier.period}</span>
                   )}
                 </div>
-                <p className="text-sm text-zinc-400 mb-8">{tier.description}</p>
+                <p className="text-sm text-[var(--foreground-muted)] mb-8">{tier.description}</p>
 
                 <ul className="space-y-3 mb-8">
                   {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-sm text-zinc-300">
+                    <li key={feature} className="flex items-start gap-2 text-sm text-[var(--foreground-muted)]">
                       <svg
-                        className={`w-4 h-4 mt-0.5 flex-shrink-0 ${tier.highlight ? "text-[var(--accent)]" : "text-zinc-500"}`}
+                        className={`w-4 h-4 mt-0.5 flex-shrink-0 ${tier.highlight ? "text-[var(--foreground)]" : "text-[var(--foreground-subtle)]"}`}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -106,10 +106,10 @@ export default function PricingPage() {
 
                 <a
                   href={tier.href}
-                  className={`block text-center py-3 rounded-full text-sm font-semibold transition-all duration-200 ${
+                  className={`block text-center py-3 rounded-lg text-sm font-semibold transition-all duration-200 ${
                     tier.highlight
-                      ? "bg-[var(--accent)] text-[#09090B] hover:shadow-[0_0_24px_rgba(204,255,0,0.25)] active:scale-95"
-                      : "border border-[#27272a] text-white hover:bg-white/5 hover:border-white/20 active:scale-95"
+                      ? "bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-muted)] active:scale-95"
+                      : "border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] hover:border-[var(--border-hover)] active:scale-95"
                   } ${tier.cta === "Coming Soon" ? "opacity-60 pointer-events-none" : ""}`}
                 >
                   {tier.cta}

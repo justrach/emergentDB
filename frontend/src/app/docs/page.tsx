@@ -1,12 +1,14 @@
+import { CodeBlock } from "@/components/CodeBlock";
+
 export default function DocsPage() {
   return (
-    <div className="bg-[#09090B]">
+    <div className="bg-[var(--background)]">
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
           <div className="mb-12">
-            <span className="mono-label text-[var(--accent)]">Documentation</span>
+            <span className="mono-label text-[var(--foreground-muted)]">Documentation</span>
             <h1 className="text-4xl md:text-5xl font-bold mt-4 mb-4">Getting Started</h1>
-            <p className="text-zinc-400 text-lg">
+            <p className="text-[var(--foreground-muted)] text-lg">
               EmergentDB is a self-optimizing vector database written in Rust. Get up and running in minutes.
             </p>
           </div>
@@ -15,19 +17,13 @@ export default function DocsPage() {
           <div className="space-y-12">
             <div>
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-[var(--accent)]/20 flex items-center justify-center text-sm text-[var(--accent)] font-mono">1</span>
+                <span className="w-8 h-8 rounded-lg bg-[var(--background-tertiary)] flex items-center justify-center text-sm text-[var(--foreground-muted)] font-mono border border-[var(--border)]">1</span>
                 Build &amp; Run
               </h2>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">terminal</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`# Clone and build
+              <CodeBlock
+                filename="terminal"
+                language="shell"
+                code={`# Clone and build
 git clone https://github.com/justrach/emergentDB.git
 cd emergentDB
 cargo build --release
@@ -40,26 +36,18 @@ DATA_DIR=./data cargo run --release -p api-server
 
 # Custom port and dimension
 PORT=8080 VECTOR_DIM=768 DATA_DIR=./mydata cargo run --release -p api-server`}
-                  </code>
-                </pre>
-              </div>
+              />
             </div>
 
             <div>
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-[var(--accent)]/20 flex items-center justify-center text-sm text-[var(--accent)] font-mono">2</span>
+                <span className="w-8 h-8 rounded-lg bg-[var(--background-tertiary)] flex items-center justify-center text-sm text-[var(--foreground-muted)] font-mono border border-[var(--border)]">2</span>
                 Insert Vectors
               </h2>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">terminal</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`# Insert a single vector
+              <CodeBlock
+                filename="terminal"
+                language="shell"
+                code={`# Insert a single vector
 curl -X POST http://localhost:3000/vectors/insert \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -77,26 +65,18 @@ curl -X POST http://localhost:3000/vectors/batch_insert \\
       {"id": 2, "vector": [...], "metadata": {}}
     ]
   }'`}
-                  </code>
-                </pre>
-              </div>
+              />
             </div>
 
             <div>
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-[var(--accent)]/20 flex items-center justify-center text-sm text-[var(--accent)] font-mono">3</span>
+                <span className="w-8 h-8 rounded-lg bg-[var(--background-tertiary)] flex items-center justify-center text-sm text-[var(--foreground-muted)] font-mono border border-[var(--border)]">3</span>
                 Search
               </h2>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">terminal</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`# k-NN search
+              <CodeBlock
+                filename="terminal"
+                language="shell"
+                code={`# k-NN search
 curl -X POST http://localhost:3000/vectors/search \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -112,27 +92,19 @@ curl -X POST http://localhost:3000/vectors/search \\
 #   ],
 #   "latency_ms": 1
 # }`}
-                  </code>
-                </pre>
-              </div>
+              />
             </div>
 
             {/* Rust Library API */}
             <div>
-              <h2 className="text-2xl font-bold mb-6 border-t border-[#27272a] pt-12">Rust Library API</h2>
-              <p className="text-zinc-400 mb-6">
+              <h2 className="text-2xl font-bold mb-6 border-t border-[var(--border)] pt-12">Rust Library API</h2>
+              <p className="text-[var(--foreground-muted)] mb-6">
                 Use EmergentDB directly as a Rust crate for maximum performance.
               </p>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">main.rs</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`use vector_core::index::emergent::{EmergentConfig, EmergentIndex};
+              <CodeBlock
+                filename="main.rs"
+                language="rust"
+                code={`use vector_core::index::emergent::{EmergentConfig, EmergentIndex};
 
 // Create with search-optimized preset
 let config = EmergentConfig::search_first();
@@ -150,24 +122,16 @@ println!("Selected: {} (fitness: {:.3})",
 
 // Search — now 44-193x faster
 let results = index.search(&query, 10)?;`}
-                  </code>
-                </pre>
-              </div>
+              />
             </div>
 
             {/* Configuration Presets */}
             <div>
               <h2 className="text-2xl font-bold mb-6">Configuration Presets</h2>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">config.rs</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`// Maximum search speed (default)
+              <CodeBlock
+                filename="config.rs"
+                language="rust"
+                code={`// Maximum search speed (default)
 EmergentConfig::search_first()
 // Weights: 50% recall, 40% speed, 5% memory, 5% build
 
@@ -179,66 +143,64 @@ EmergentConfig::memory_efficient()
 
 // Fast ingestion priority
 EmergentConfig::fast_ingest()`}
-                  </code>
-                </pre>
-              </div>
+              />
             </div>
 
             {/* REST API Reference */}
             <div>
-              <h2 className="text-2xl font-bold mb-6 border-t border-[#27272a] pt-12">REST API Reference</h2>
+              <h2 className="text-2xl font-bold mb-6 border-t border-[var(--border)] pt-12">REST API Reference</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#27272a]">
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Method</th>
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Path</th>
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Description</th>
+                    <tr className="border-b border-[var(--border)]">
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Method</th>
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Path</th>
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Description</th>
                     </tr>
                   </thead>
-                  <tbody className="text-zinc-400">
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">GET</code></td>
+                  <tbody className="text-[var(--foreground-muted)]">
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">GET</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/health</td>
                       <td className="py-3 px-4">Health check</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/vectors/search</td>
                       <td className="py-3 px-4">k-NN vector search</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/vectors/insert</td>
                       <td className="py-3 px-4">Insert single vector</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/vectors/batch_insert</td>
                       <td className="py-3 px-4">Bulk insert vectors</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/ingest</td>
                       <td className="py-3 px-4">Ingest document with embedding</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/ingest/batch</td>
                       <td className="py-3 px-4">Batch ingest documents</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">GET</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">GET</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/ingest/stats</td>
                       <td className="py-3 px-4">Get ingestion statistics</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/qd/evolve</td>
                       <td className="py-3 px-4">Run MAP-Elites evolution</td>
                     </tr>
                     <tr>
-                      <td className="py-3 px-4"><code className="text-[var(--accent)] font-mono text-xs">POST</code></td>
+                      <td className="py-3 px-4"><code className="text-[var(--foreground)] font-mono text-xs font-semibold">POST</code></td>
                       <td className="py-3 px-4 font-mono text-xs">/tools/call</td>
                       <td className="py-3 px-4">LLM tool interface</td>
                     </tr>
@@ -250,19 +212,13 @@ EmergentConfig::fast_ingest()`}
             {/* Precomputed Configurations */}
             <div>
               <h2 className="text-2xl font-bold mb-4">Precomputed Configurations</h2>
-              <p className="text-zinc-400 mb-6">
+              <p className="text-[var(--foreground-muted)] mb-6">
                 Skip evolution entirely with pre-tuned configurations for common dataset sizes.
               </p>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">precomputed.rs</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`use vector_core::{PrecomputedElitesGrid, EmergentIndex, EmergentConfig};
+              <CodeBlock
+                filename="precomputed.rs"
+                language="rust"
+                code={`use vector_core::{PrecomputedElitesGrid, EmergentIndex, EmergentConfig};
 
 let mut index = EmergentIndex::new(EmergentConfig::fast());
 
@@ -276,43 +232,41 @@ let grid = PrecomputedElitesGrid::new();
 let elite = grid.recommend(vectors.len(), "balanced");
 index.apply_precomputed_elite(elite)?;
 
-// Now search at 44μs with 100% recall
+// Now search at 44us with 100% recall
 let results = index.search(&query, 10)?;`}
-                  </code>
-                </pre>
-              </div>
+              />
 
               <div className="overflow-x-auto mt-6">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#27272a]">
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Priority</th>
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Parameters</th>
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Expected Recall</th>
-                      <th className="text-left py-3 px-4 font-semibold text-zinc-300">Best For</th>
+                    <tr className="border-b border-[var(--border)]">
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Priority</th>
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Parameters</th>
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Expected Recall</th>
+                      <th className="text-left py-3 px-4 font-semibold text-[var(--foreground)]">Best For</th>
                     </tr>
                   </thead>
-                  <tbody className="text-zinc-400">
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4 font-mono text-[var(--accent)]">speed</td>
+                  <tbody className="text-[var(--foreground-muted)]">
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4 font-mono text-[var(--foreground)] font-semibold">speed</td>
                       <td className="py-3 px-4 font-mono text-xs">m=8, ef=50</td>
                       <td className="py-3 px-4">75-100%</td>
                       <td className="py-3 px-4">Low-latency apps</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4 font-mono text-[var(--accent)]">balanced</td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4 font-mono text-[var(--foreground)] font-semibold">balanced</td>
                       <td className="py-3 px-4 font-mono text-xs">m=16, ef=100</td>
                       <td className="py-3 px-4">92-100%</td>
                       <td className="py-3 px-4">General use</td>
                     </tr>
-                    <tr className="border-b border-[#27272a]/50">
-                      <td className="py-3 px-4 font-mono text-[var(--accent)]">accuracy</td>
+                    <tr className="border-b border-[var(--border)]/50">
+                      <td className="py-3 px-4 font-mono text-[var(--foreground)] font-semibold">accuracy</td>
                       <td className="py-3 px-4 font-mono text-xs">m=24, ef=200</td>
                       <td className="py-3 px-4">98-100%</td>
                       <td className="py-3 px-4">Precision-critical</td>
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-mono text-[var(--accent)]">max</td>
+                      <td className="py-3 px-4 font-mono text-[var(--foreground)] font-semibold">max</td>
                       <td className="py-3 px-4 font-mono text-xs">m=48, ef=500</td>
                       <td className="py-3 px-4">99-100%</td>
                       <td className="py-3 px-4">Maximum quality</td>
@@ -324,17 +278,11 @@ let results = index.search(&query, 10)?;`}
 
             {/* Build Optimization */}
             <div>
-              <h2 className="text-2xl font-bold mb-4 border-t border-[#27272a] pt-12">Platform Optimization</h2>
-              <div className="bg-[#141419] rounded-xl overflow-hidden border border-[#27272a]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#1a1a1f] border-b border-[#27272a]">
-                  <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-3 text-xs text-zinc-500 font-mono">terminal</span>
-                </div>
-                <pre className="p-6 overflow-x-auto text-sm">
-                  <code className="font-mono text-zinc-300">
-{`# Apple Silicon (M1/M2/M3/M4) — uses ARM NEON SIMD
+              <h2 className="text-2xl font-bold mb-4 border-t border-[var(--border)] pt-12">Platform Optimization</h2>
+              <CodeBlock
+                filename="terminal"
+                language="shell"
+                code={`# Apple Silicon (M1/M2/M3/M4) — uses ARM NEON SIMD
 RUSTFLAGS="-C target-cpu=apple-m1" cargo build --release
 
 # x86 — uses AVX2 SIMD
@@ -342,9 +290,7 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 
 # Generic release
 cargo build --release`}
-                  </code>
-                </pre>
-              </div>
+              />
             </div>
           </div>
         </div>
